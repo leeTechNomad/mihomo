@@ -48,11 +48,14 @@ jobs:
             -ldflags "-s -w -buildid= -X github.com/metacubex/mihomo/constant.Version=xudp-${sha}" \
             -o verge-mihomo.exe
 
+      - name: Zip with maximum compression
+        run: zip -9 verge-mihomo-windows-amd64.zip verge-mihomo.exe
+
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: verge-mihomo-windows-amd64
-          path: verge-mihomo.exe
+          path: verge-mihomo-windows-amd64.zip
           if-no-files-found: error
 
       - name: Publish rolling release
@@ -61,7 +64,7 @@ jobs:
         run: |
           notes="Built from $(git rev-parse --short HEAD) on $(date -u +%Y-%m-%dT%H:%MZ)."
           gh release delete xudp-windows --yes --cleanup-tag || true
-          gh release create xudp-windows verge-mihomo.exe \
+          gh release create xudp-windows verge-mihomo-windows-amd64.zip \
             --prerelease \
             --target fix/xudp-relay-known-destination \
             --title "XUDP Windows build" \
